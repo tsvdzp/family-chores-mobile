@@ -1,0 +1,42 @@
+# ===== Gradle / Kotlin =====
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+*.class
+hs_err_pid*
+
+# ===== Go =====
+# скомпилированные бинарники
+/bin/
+*.exe
+*.test
+*.out
+# отчёты покрытия
+coverage.txt
+coverage.html
+
+# ===== IDE =====
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+.fleet/
+
+# ===== ОС =====
+.DS_Store
+Thumbs.db
+
+# ===== Секреты и локальные настройки =====
+.env
+.env.*
+!.env.example
+local.properties
+*.pem
+*.key
+
+# ===== Логи и временные файлы =====
+*.log
+tmp/

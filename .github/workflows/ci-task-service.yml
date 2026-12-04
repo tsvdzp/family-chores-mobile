@@ -1,0 +1,12 @@
+name: CI Task Service
+on:
+  push:
+    paths:
+      - services/task-service/**
+      - .github/workflows/ci-kotlin-template.yml
+      - .github/workflows/ci-task-service.yml
+jobs:
+  kotlin-ci:
+    uses: ./.github/workflows/ci-kotlin-template.yml
+    with:
+      service: services/task-service

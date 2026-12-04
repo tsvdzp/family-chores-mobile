@@ -34,7 +34,7 @@ paths:                           # эндпоинты
         required: true
         content:
           application/json:
-          schema: { $ref: '/#/components/schemas/CreatePetRequest'}
+            schema: { $ref: '#/components/schemas/CreatePetRequest'}
       responses:
         '201':
           description: Питомец создан
@@ -92,6 +92,11 @@ components:                      # всё что повторяется
   parameters:
     IdempotencyKey:
       name: IdempotencyKey
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    PetId:
+      name: PetId
       in: header
       required: true
       schema: { type: string, format: uuid }

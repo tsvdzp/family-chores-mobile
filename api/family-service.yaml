@@ -6,8 +6,11 @@ servers:
   - url: http://localhost:8080
 tags:
   - name: public
+    description: Эндпоинты для клиента (через Gateway)
   - name: internal
-paths:                           # эндпоинты
+    description: Эндпоинты для вызовов между сервисами
+
+paths:
   /api/v1/invitations:
     post:
       tags: [public]
@@ -58,42 +61,128 @@ paths:                           # эндпоинты
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '410': { $ref: '#/components/responses/Gone' }
+
   /internal/v1/families/{familyId}/members/{memberId}:
     get:
       tags: [internal]
       summary: Получить сведения об участнике семьи
       description: >
-        Вызывается family-service перед выполнением действия участником семьи.
-        Возвращает только то, что нужно для решения о выдаче.
+        Вызывается task-service, pet-service и sync-service для проверки прав:
+        состоит ли участник в семье и какая у него роль.
+        Ответ 404 означает, что участника в этой семье нет.
       parameters:
         - $ref: '#/components/parameters/FamilyId'
         - $ref: '#/components/parameters/MemberId'
       responses:
         '200':
-          description: Пользователь найден
+          description: Участник найден
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MemberInfo' }
-        '404': { $ref: '#/components/responses/NotFound'}
+        '404': { $ref: '#/components/responses/NotFound' }
 
-components:                      # всё что повторяется
+components:
+  parameters:
+    FamilyId:
+      name: familyId
+      in: path
+      required: true
+      description: Идентификатор семьи
+      schema: { type: string, format: uuid }
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      description: Идентификатор участника
+      schema: { type: string, format: uuid }
+    InvitationId:
+      name: invitationId
+      in: path
+      required: true
+      description: Идентификатор приглашения
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Повтор запроса с тем же ключом возвращает результат первого запроса
+      schema: { type: string, format: uuid }
+
   responses:
-    NotFound:
-      description: Пользователь не найден
+    BadRequest:
+      description: Некорректный запрос
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Не передан или недействителен токен
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Недостаточно прав в этой семье
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Конфликт (например, приглашение уже принято или повтор запроса с другим телом)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Gone:
+      description: Приглашение истекло или отозвано
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
   schemas:
+    Role:
+      type: string
+      enum: [owner, adult, child, nanny]
+    CreateInvitationRequest:
+      type: object
+      required: [familyId, email, role]
+      properties:
+        familyId: { type: string, format: uuid }
+        email:    { type: string, format: email }
+        role:
+          type: string
+          description: Роль приглашаемого (владельцем по приглашению стать нельзя)
+          enum: [adult, child, nanny]
+    Invitation:
+      type: object
+      required: [id, familyId, email, role, status, expiresAt]
+      properties:
+        id:        { type: string, format: uuid }
+        familyId:  { type: string, format: uuid }
+        email:     { type: string, format: email }
+        role:      { type: string, enum: [adult, child, nanny] }
+        status:    { type: string, enum: [pending, accepted, expired, revoked] }
+        expiresAt: { type: string, format: date-time }
+    Member:
+      type: object
+      required: [id, familyId, role]
+      properties:
+        id:       { type: string, format: uuid }
+        familyId: { type: string, format: uuid }
+        role:     { $ref: '#/components/schemas/Role' }
     MemberInfo:
       type: object
-      required: [id]
+      required: [id, familyId, role]
       properties:
-        id: {type: string, format: uuid}
+        id:       { type: string, format: uuid }
+        familyId: { type: string, format: uuid }
+        role:     { $ref: '#/components/schemas/Role' }
     Problem:
       type: object
       required: [title, status]
       properties:
-        type: { type: string }
-        title: { type: string }
+        type:   { type: string }
+        title:  { type: string }
         status: { type: integer }
         detail: { type: string }

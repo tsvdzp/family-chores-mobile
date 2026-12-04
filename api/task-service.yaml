@@ -105,6 +105,15 @@ components:                      # всё что повторяется
         contractor: {type: string, format: uuid, nullable: true}
         deadline: {type: string, format: date}
         priority: {type: integer, minimum: 1, maximum: 3}
+    UpdateTaskRequest:
+      type: object
+      required: [taskName]
+      properties:
+        taskName: {type: string}
+        taskDescription: {type: string}
+        contractor: {type: string, format: uuid, nullable: true}
+        deadline: {type: string, format: date}
+        priority: {type: integer, minimum: 1, maximum: 3}
     Task:
       type: object
       required: [name]
