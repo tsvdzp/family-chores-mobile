@@ -7,6 +7,9 @@ on:
       - .github/workflows/ci-task-service.yml
 jobs:
   kotlin-ci:
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/ci-kotlin-template.yml
     with:
       service: services/task-service
