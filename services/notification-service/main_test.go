@@ -14,3 +14,7 @@ func TestHealth(t *testing.T) {
 		t.Fatalf("expected 200, got %d", rec.Code)
 	}
 }
+
+func TestBroken(t *testing.T) {
+	t.Fatal("намеренно сломанный тест")
+}
