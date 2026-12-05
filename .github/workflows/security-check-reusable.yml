@@ -1,0 +1,46 @@
+name: Security Check Reusable
+on:
+  workflow_call:
+    inputs:
+      openapi_file:
+        required: false
+        type: string
+
+      docker_image:
+        required: false
+        type: string
+        default: ''
+jobs:
+  openapi-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g @stoplight/spectral-cli
+      - run: spectral lint "${{ inputs.openapi_file }}"
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+  container-scan:
+    if: inputs.docker_image != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ inputs.docker_image }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'

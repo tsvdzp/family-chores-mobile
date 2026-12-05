@@ -1,16 +1,17 @@
 name: CI Task Service
 on:
+  pull_request:
   push:
     paths:
       - services/task-service/**
-      - .github/workflows/ci-kotlin-template.yml
+      - ci-kotlin-reusable.yml
       - .github/workflows/ci-task-service.yml
 jobs:
   kotlin-ci:
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/ci-kotlin-template.yml
+    uses: ./.github/workflows/ci-kotlin-reusable.yml
     with:
       service: services/task-service
       image: task-service

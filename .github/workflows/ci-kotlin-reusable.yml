@@ -1,4 +1,4 @@
-name: CI Kotlin Template
+name: CI Kotlin Reusable
 on:
   workflow_call:
     inputs:
@@ -83,14 +83,15 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ inputs.image }}
 
 
+# DC на раннере, потом переделать
   deploy:
     name: Deploy
     needs: package
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: ${{ inputs.service }}
-    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
       - run: echo "deploy app"

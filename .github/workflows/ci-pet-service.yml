@@ -1,16 +1,17 @@
 name: CI Pet Service
 on:
+  pull_request:
   push:
     paths:
       - services/pet-service/**
-      - .github/workflows/ci-kotlin-template.yml
+      - ci-kotlin-reusable.yml
       - .github/workflows/ci-pet-service.yml
 jobs:
   kotlin-ci:
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/ci-kotlin-template.yml
+    uses: ./.github/workflows/ci-kotlin-reusable.yml
     with:
       service: services/pet-service
       image: pet-service

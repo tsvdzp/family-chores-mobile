@@ -1,16 +1,17 @@
 name: CI Family Service
 on:
+  pull_request:
   push:
     paths:
       - services/family-service/**
-      - .github/workflows/ci-kotlin-template.yml
+      - ci-kotlin-reusable.yml
       - .github/workflows/ci-family-service.yml
 jobs:
   kotlin-ci:
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/ci-kotlin-template.yml
+    uses: ./.github/workflows/ci-kotlin-reusable.yml
     with:
       service: services/family-service
       image: family-service
