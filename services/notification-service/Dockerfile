@@ -1,5 +1,5 @@
 # сборка
-FROM golang:1.23 AS build
+FROM golang:1.27 AS build
 WORKDIR /src
 
 # Сначала только зависимости: слой кэшируется
