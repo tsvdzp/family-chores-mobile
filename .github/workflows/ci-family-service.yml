@@ -13,3 +13,4 @@ jobs:
     uses: ./.github/workflows/ci-kotlin-template.yml
     with:
       service: services/family-service
+      image: family-service

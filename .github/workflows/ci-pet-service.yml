@@ -13,3 +13,4 @@ jobs:
     uses: ./.github/workflows/ci-kotlin-template.yml
     with:
       service: services/pet-service
+      image: pet-service
