@@ -1,0 +1,12 @@
+name: CI Sync Service
+on:
+  push:
+    paths:
+      - services/sync-service/**
+      - .github/workflows/ci-go-template.yml
+      - .github/workflows/ci-sync-service.yml
+jobs:
+  go-ci:
+    uses: ./.github/workflows/ci-go-template.yml
+    with:
+      service: services/sync-service

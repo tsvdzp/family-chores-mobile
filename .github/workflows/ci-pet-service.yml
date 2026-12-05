@@ -1,0 +1,12 @@
+name: CI Pet Service
+on:
+  push:
+    paths:
+      - services/pet-service/**
+      - .github/workflows/ci-kotlin-template.yml
+      - .github/workflows/ci-pet-service.yml
+jobs:
+  kotlin-ci:
+    uses: ./.github/workflows/ci-kotlin-template.yml
+    with:
+      service: services/pet-service

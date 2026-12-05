@@ -1,0 +1,12 @@
+name: CI Notification Service
+on:
+  push:
+    paths:
+      - services/notification-service/**
+      - .github/workflows/ci-go-template.yml
+      - .github/workflows/ci-notification-service.yml
+jobs:
+  go-ci:
+    uses: ./.github/workflows/ci-go-template.yml
+    with:
+      service: services/notification-service
